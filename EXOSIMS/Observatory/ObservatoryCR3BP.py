@@ -281,9 +281,14 @@ class ObservatoryCR3BP(Observatory):
                 array of n times.
 
         Returns:
-            ~numpy.ndarray(float):
-                The same vectors along heliocentric ecliptic axes in canonical
-                units. nx3
+            tuple:
+                r_ecliptic (~numpy.ndarray(float)):
+                    The same vectors along heliocentric ecliptic axes in canonical
+                    units. nx3
+                r_primary (~astropy.units.Quantity(~numpy.ndarray(float))):
+                    Heliocentric ecliptic position of the primary in AU. nx3
+                r_secondary (~astropy.units.Quantity(~numpy.ndarray(float))):
+                    Heliocentric ecliptic position of the secondary in AU. nx3
         """
         r_primary = self.solarSystem_body_position(
             currentTime, self.primary_name, eclip=True
@@ -297,12 +302,14 @@ class ObservatoryCR3BP(Observatory):
         if self.secondary_name == "Earth":
             theta = np.arctan2(sep[:, 1], sep[:, 0])
 
-            return np.array(
+            r_ecliptic = np.array(
                 [
                     self.rot(theta[x], 3).T @ r_synodic[x, :]
                     for x in range(currentTime.size)
                 ]
             )
+            return r_ecliptic, r_primary, r_secondary
+
         elif self.secondary_name == "Moon":
             h = 1 * u.hr
             sep_later = (
@@ -327,7 +334,7 @@ class ObservatoryCR3BP(Observatory):
                 np.sum(sep * ascending_node, axis=1),
             )
 
-            return np.array(
+            r_ecliptic = np.array(
                 [
                     self.rot(Omega[x], 3).T
                     @ self.rot(inc[x], 1).T
@@ -336,6 +343,7 @@ class ObservatoryCR3BP(Observatory):
                     for x in range(currentTime.size)
                 ]
             )
+            return r_ecliptic, r_primary, r_secondary
 
     def orbit(self, currentTime, eclip=False):
         """Finds observatory orbit positions vector in heliocentric equatorial
@@ -369,16 +377,13 @@ class ObservatoryCR3BP(Observatory):
 
         # observatory position relative to the secondary
         r_synodic_secondary = r_synodic - [1 - self.observatory_orbit.mu_star, 0, 0]
-        r_inertial_secondary = self.synodic_to_ecliptic(
+        r_inertial_secondary, _, r_secondary = self.synodic_to_ecliptic(
             r_synodic_secondary, currentTime
         )
         r_inertial_secondary_au = units.pos_to_dimensional(
             r_inertial_secondary, self.canonical_units
         ).to(u.AU)
 
-        r_secondary = self.solarSystem_body_position(
-            currentTime, self.secondary_name, eclip=True
-        )
         r_obs = r_secondary + r_inertial_secondary_au
 
         assert np.all(

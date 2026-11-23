@@ -133,12 +133,13 @@ class Lazuli(ObservatoryCR3BP):
 
         # observatory position relative to Earth
         r_synodic_earth = r_synodic + [self.observatory_orbit.mu_star, 0, 0]
-        r_inertial_earth = self.synodic_to_ecliptic(r_synodic_earth, currentTime)
+        r_inertial_earth, r_earth, _ = self.synodic_to_ecliptic(
+            r_synodic_earth, currentTime
+        )
         r_inertial_earth_au = units.pos_to_dimensional(
             r_inertial_earth, self.canonical_units
         ).to(u.AU)
 
-        r_earth = self.solarSystem_body_position(currentTime, "Earth", eclip=True)
         r_obs = r_earth + r_inertial_earth_au
 
         if not eclip:
