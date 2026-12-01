@@ -82,6 +82,12 @@ class ObservatoryL2Halo(Observatory):
     def __init__(self, orbit_datapath=None, **specs):
         # run prototype constructor __init__
         Observatory.__init__(self, **specs)
+
+        assert self.orbit_epoch.mjd[0] == 60575.25, (
+            "ObservatoryL2Halo is only valid for the default orbit_epoch = 60575.25 "
+            "(the September 2024 equinox)."
+        )
+
         self.d2yr = (1 * u.d).to_value("yr")
 
         needToUpdate = False

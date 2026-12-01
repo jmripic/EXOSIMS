@@ -135,7 +135,8 @@ class Observatory(object):
         orbit_epoch (float):
             Reference epoch for the observatory's orbit in MJD. Defaults to 60575.25.
             The observatory's position on its orbit at the epoch is set by
-            ``orbit_epoch_phase``. Lazuli requires the default.
+            ``orbit_epoch_phase``. Lazuli, ObservatoryL2Halo, and its subclasses
+            require the default.
         orbit_epoch_phase (float):
             Fraction of the orbit period completed at ``orbit_epoch``, measured from
             the orbit's reference point. For ObservatoryCR3BP, the reference point is
