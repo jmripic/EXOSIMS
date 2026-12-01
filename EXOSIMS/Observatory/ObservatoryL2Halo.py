@@ -586,7 +586,7 @@ class ObservatoryL2Halo(Observatory):
                 Star position vector in rotating frame in units of AU
         """
 
-        star_pos = TL.starprop(sInd, currentTime).to("au")
+        star_pos = TL.starprop(sInd, currentTime, eclip=True).to("au")
         theta = (
             (np.mod(currentTime.value, self.orbit_epoch.value[0]) * u.d).to("yr")
             / u.yr
